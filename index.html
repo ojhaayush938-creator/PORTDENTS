@@ -243,7 +243,7 @@ dialog button{margin-top:12px;width:100%}
 <section class="section" id="support"><div class="container">
   <div class="section-head"><div><div class="kicker">Technical support</div><h2 style="margin-top:12px">Need help with PORTDENTS?</h2></div><p>For technical support or website issues, contact the developer below.</p></div>
   <div class="feature" style="max-width:760px;margin:auto;text-align:center">
-    <div class="icon">✦</div><h3>Ayush Ojha</h3><p style="margin-bottom:6px"><strong>Technical Support / Developer</strong></p><p style="margin-top:0"><a href="tel:9234383144" style="color:var(--purple);font-weight:900;text-decoration:none">📞 9234383144</a></p>
+    <div class="icon">✦</div><h3>Ayush Ojha</h3><p style="margin-bottom:6px"><strong>Technical Support / Developer</strong></p><p style="margin-top:0"><a href="tel:9234383144" style="color:var(--purple);font-weight:900;text-decoration:none">📞 9234383144 <br> portdents@gmail.com </br> </a></p>
   </div>
 </div></section>
 
@@ -252,84 +252,5 @@ dialog button{margin-top:12px;width:100%}
 
 <dialog id="auth">
  
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-const ids=['name','role','email','phone','location','about','education','skills','projects','achievements','experience','linkedin','github','objective','certifications','languages','hobbies','leadership'];
-const $=id=>document.getElementById(id);
-// Paste your two values from Supabase > Project Settings > API
-const SUPABASE_URL='https://typqumglitvavqgujrwe.supabase.co', SUPABASE_KEY='sb_publishable_eCo7kBfvJqcJa8C9rR4PEw_RB2uGgl_';
-const db=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const auth=$('auth'); let user=null, target=null;
-const say=t=>$('msg').textContent=t;
-function setUser(u){user=u;$('authBtn').textContent=u?'Sign out':'Sign in'}
-if(db)db.auth.onAuthStateChange((e,session)=>setUser(session?session.user:null));
-async function openAuth(){
-  if(user){await db.auth.signOut();return}
-  say(db?'':'Sign-in is not switched on yet. The site owner needs to add the Supabase keys.');
-  auth.showModal();
-}
-async function sendCode(){
-  if(!db)return say('Sign-in is not switched on yet, so no code was sent.');
-  const v=$('who').value.trim();
-  if(v.includes('@'))target={email:v};
-  else{let p=v.replace(/[\s-]/g,'');if(/^\d{10}$/.test(p))p='+91'+p;
-    if(!/^\+\d{10,15}$/.test(p))return say('Enter a valid email or phone number.');target={phone:p}}
-  $('send').disabled=true;say('Sending...');
-  const {error}=await db.auth.signInWithOtp(target);
-  setTimeout(()=>$('send').disabled=false,60000);
-  if(error){$('send').disabled=false;return say(error.message)}
-  $('step2').hidden=false;say('Code sent. Check your messages.');
-}
-async function verifyCode(){
-  if(!target)return;
-  const {error}=await db.auth.verifyOtp({...target,token:$('code').value.trim(),type:target.email?'email':'sms'});
-  if(error)return say(error.message);
-  auth.close();
-}
-const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const lines=s=>esc(s).replace(/\n/g,'<br>');
-const block=(title,body)=>body?`<div class="p-section"><h4>${title}</h4>${body}</div>`:'';
-const para=t=>t?`<p>${lines(t)}</p>`:'';
-function render(){
-  const v=Object.fromEntries(ids.map(id=>[id,$(id).value.trim()]));
-  const contact=[v.email,v.phone,v.location,v.linkedin,v.github].filter(Boolean).map(esc).join(' | ');
-  const skills=v.skills.split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
-  const projects=v.projects.split('\n').filter(x=>x.trim()).map(l=>{const [n,...d]=l.split(/\s*[—–]\s*|\s+-\s+|:\s+/);
-    return `<div class="p-item"><strong>${esc(n)}</strong><span>${esc(d.join(' - '))}</span></div>`}).join('');
-  $('progress').style.width=Math.max(8,Math.round(ids.filter(i=>v[i]).length/ids.length*100))+'%';
-  $('portfolio').innerHTML=`<div class="p-head"><div><h2 class="p-name">${esc(v.name)||'Your name'}</h2><div class="p-role">${esc(v.role)}</div><div class="p-contact">${contact}</div></div></div>`
-   +block('Career objective',para(v.objective))+block('Profile',para(v.about))+block('Education',para(v.education))
-   +block('Skills',skills&&`<div class="chips">${skills}</div>`)+block('Projects',projects)
-   +block('Achievements',para(v.achievements))+block('Experience and activities',para(v.experience))
-   +block('Certifications',para(v.certifications))+block('Languages',para(v.languages))+block('Hobbies and interests',para(v.hobbies))
-   +block('Positions of responsibility',para(v.leadership));
-  try{localStorage.setItem('portdentsForm',JSON.stringify(v))}catch(e){}
-}
-function downloadPDF(){
-  if(db&&!user){openAuth();return}
-  const name=$('name').value.trim();
-  if(!name){alert('Please enter your name first.');$('name').focus();return}
-  const file='PORTDENTS-'+name.replace(/\s+/g,'-')+'.pdf';
-  if(!window.html2pdf){window.print();return}
-  const el=$('portfolio').cloneNode(true);
-  el.removeAttribute('id');
-  el.classList.add('onepage');
-  el.style.cssText='width:640px;margin:0;padding:12px;min-height:0;box-shadow:none';
-  const box=document.createElement('div');box.style.cssText='position:absolute;left:-9999px;top:0';box.appendChild(el);document.body.appendChild(box);
-  let w=640;
-  while(el.offsetHeight>w*1.43&&w<860){w+=20;el.style.width=w+'px'}
-  const tooLong=el.offsetHeight>w*1.43;box.remove();
-  if(tooLong){alert('Your text is too long for one page. Please shorten a few sections.');return}
-  html2pdf().set({margin:10,filename:file,image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,scrollY:0},jsPDF:{unit:'mm',format:'a4'}})
-    .from(el).save().catch(()=>window.print());
-}
-function clearForm(){ids.forEach(i=>$(i).value='');render()}
-try{localStorage.removeItem('portdentsPhoto');const d=JSON.parse(localStorage.getItem('portdentsForm')||'{}');ids.forEach(i=>$(i).value=d[i]||'')}catch(e){}
-ids.forEach(i=>$(i).addEventListener('input',render));
-render();
-</script>
 
-</body>
-</html>
+}
