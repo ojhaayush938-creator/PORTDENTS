@@ -251,15 +251,7 @@ dialog button{margin-top:12px;width:100%}
 <footer>© 2026 PORTDENTS · Built for students who are building their future.</footer>
 
 <dialog id="auth">
-  <h3 style="margin:0 0 6px;font-size:26px">Sign in to PORTDENTS</h3>
-  <p class="small">We'll send a one-time code to your email or phone.</p>
-  <label for="who">Email or phone number</label><input id="who" autocomplete="username" placeholder="you@email.com or 9876543210">
-  <button class="primary" id="send" onclick="sendCode()">Send code</button>
-  <div id="step2" hidden><label for="code">Verification code</label><input id="code" inputmode="numeric" autocomplete="one-time-code">
-  <button class="primary" onclick="verifyCode()">Verify and sign in</button></div>
-  <p id="msg" class="small" role="status"></p>
-  <button class="secondary" onclick="auth.close()">Close</button>
-</dialog>
+ 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
